@@ -28,7 +28,13 @@ const getStats = () => {
   return { ...counts, overdue };
 };
 
-const create = ({ title, description = '', status = 'todo', priority = 'medium', dueDate = null }) => {
+const create = ({
+  title,
+  description = '',
+  status = 'todo',
+  priority = 'medium',
+  dueDate = null,
+}) => {
   const task = {
     id: uuidv4(),
     title,
@@ -64,6 +70,10 @@ const completeTask = (id) => {
   const task = findById(id);
   if (!task) return null;
 
+  if (task.completedAt || task.status === 'done') {
+    return 'already_completed';
+  }
+
   const updated = {
     ...task,
     priority: 'medium',
@@ -80,6 +90,25 @@ const _reset = () => {
   tasks = [];
 };
 
+const assignTask = (id, assignee) => {
+  const task = findById(id);
+  if (!task) return null;
+
+  if (!assignee || typeof assignee !== 'string' || assignee.trim() === '') {
+    return 'invalid_assignee';
+  }
+
+  const updated = {
+    ...task,
+    assignee: assignee.trim(),
+  };
+
+  const index = tasks.findIndex((t) => t.id === id);
+  tasks[index] = updated;
+
+  return updated;
+};
+
 module.exports = {
   getAll,
   findById,
@@ -91,4 +120,5 @@ module.exports = {
   remove,
   completeTask,
   _reset,
+  assignTask,
 };

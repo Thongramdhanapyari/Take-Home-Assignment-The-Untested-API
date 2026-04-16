@@ -61,12 +61,33 @@ router.delete('/:id', (req, res) => {
 });
 
 router.patch('/:id/complete', (req, res) => {
-  const task = taskService.completeTask(req.params.id);
-  if (!task) {
+  const result = taskService.completeTask(req.params.id);
+
+  if (!result) {
     return res.status(404).json({ error: 'Task not found' });
   }
 
-  res.json(task);
+  if (result === 'already_completed') {
+    return res.status(400).json({ error: 'Task already completed' });
+  }
+
+  return res.json(result);
+});
+
+router.patch('/:id/assign', (req, res) => {
+  const { assignee } = req.body;
+
+  const result = taskService.assignTask(req.params.id, assignee);
+
+  if (!result) {
+    return res.status(404).json({ error: 'Task not found' });
+  }
+
+  if (result === 'invalid_assignee') {
+    return res.status(400).json({ error: 'Invalid assignee' });
+  }
+
+  return res.json(result);
 });
 
 module.exports = router;
